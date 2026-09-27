@@ -1,27 +1,37 @@
-# 1. Resumen
-## 1.1 Motivación
-En 2026 el inicio del fenómeno de El Niño dejó a municipios de Cundinamarca en riesgo de desabastecimiento. En la Sabana Centro la presión sobre ríos y reservorios locales cambia más rápido de lo que una visita periódica puede registrar. Hace falta un nodo de bajo costo que mida, en el mismo sitio, el nivel del almacenamiento y el clima que acelera la pérdida de agua, y que avise ahí mismo a quien está en la red de la zona [1], [2].
-## 1.2 Justificación
-Un tablero alojado fuera del predio no sirve si la WLAN de la alcaldía es la única red disponible. Por eso el UNO R4 WiFi es a la vez el instrumento y el servidor: mide, calcula el riesgo y entrega la página en el puerto 80. La autoridad abre un navegador en un teléfono o un PC unidos a esa WLAN. Si no hay router, el nodo abre el punto de acceso `AERIS-XXXX` y el tablero sigue en `http://192.168.4.1/`.
-La pregunta de diseño es cómo medir nivel, evaporación y clima, fundir esas señales y emitir la alerta en el dispositivo y en el tablero local. La respuesta de este nodo es:
-- nivel por tiempo de vuelo del AJ-SR04M, tomado en interrupción;
-- temperatura, humedad y presión con el BME280;
-- luz del TCS230 como proxy de radiación, también por interrupción;
-- déficit de presión de vapor y una probabilidad de evaporación calculadas en el nodo;
-- un score ponderado que enciende LEDs y se publica en el tablero;
-- un botón del tablero que apaga el LED rojo sin borrar el score.
-## 1.3 Estructura de la documentación
-1. Este resumen.
-2. Restricciones de diseño.
-3. Arquitectura de bloques y criterios.
-4. UML de casos de uso, estructura, estados, secuencias y actividades.
-5. Interconexión de hardware.
-6. Módulos de software.
-7. Estándares y modelo de uso.
-8. Configuración experimental y protocolo.
-9. Autoevaluación de ese protocolo.
-10. Conclusiones, retos y trabajo futuro.
-11. Referencias.
-12. Anexos (rutas, memoria, umbrales, código).
-13. Declaración de herramientas de asistencia.
-El detalle numérico de umbrales, pines y rutas está en los anexos para no repetirlo en cada diagrama.
+# AERIS local — wiki del nodo
+
+Esta wiki describe únicamente el sistema que vive en la carpeta `local/`: el sketch `MonitorHidrico_LOCAL`, la página que el Arduino guarda en su flash y el visor del PC que está en la misma carpeta. El nodo mide nivel de agua y clima en un punto de la Sabana Centro, fusiona esas señales y avisa en el propio dispositivo y en un tablero servido por el UNO R4 WiFi.
+
+El servidor es el Arduino. Quien esté en la WLAN de la zona, o en el punto de acceso `AERIS-XXXX`, abre la IP del UNO y recibe la página. No hay broker MQTT.
+
+## Cómo está organizada
+
+| Página | Contenido |
+| --- | --- |
+| [01. Resumen](01-Resumen.md) | Motivación, justificación y mapa de esta wiki |
+| [02. Restricciones](02-Restricciones.md) | Técnicas, económicas, de espacio, tiempo, regulación y escalabilidad |
+| [03. Arquitectura](03-Arquitectura.md) | Bloques de hardware y de software, criterios de diseño |
+| [04. UML — casos de uso](04-UML-casos-de-uso.md) | Actores y casos del nodo |
+| [05. UML — estructura](05-UML-estructura.md) | Paquetes, componentes, despliegue y clases lógicas |
+| [06. UML — estados](06-UML-estados.md) | Máquinas de Wi-Fi, menú, distancia, luz, HTTP, alarma y simulación |
+| [07. UML — secuencias](07-UML-secuencias.md) | Arranque, ciclo, eco, tablero, medición y alarma |
+| [08. UML — actividades](08-UML-actividades.md) | Tarea de sensores, fusión y guardado |
+| [09. Hardware](09-Hardware.md) | Interconexión de pines y alimentación |
+| [10. Módulos de software](10-Modulos.md) | Qué hace cada módulo y con qué funciones |
+| [11. Estándares y modelo de negocio](11-Estandares-y-negocio.md) | Normas aplicadas y uso del nodo |
+| [12. Configuración experimental](12-Experimental.md) | Montaje, protocolo y qué se observa |
+| [13. Autoevaluación](13-Autoevaluacion.md) | Qué cubre el protocolo y qué queda corto |
+| [14. Conclusiones](14-Conclusiones.md) | Cierre, retos y trabajo futuro |
+| [15. Referencias](15-Referencias.md) | IEEE y fuentes del diseño |
+| [16. Anexos](16-Anexos.md) | Rutas HTTP, EEPROM, umbrales y código |
+| [17. Declaración de herramientas](17-Declaracion-de-herramientas.md) | Uso de asistencia para redactar esta wiki |
+
+## Dónde está el programa
+
+- Sketch: `local/arduino/MonitorHidrico_LOCAL/MonitorHidrico_LOCAL.ino`
+- Página servida: `local/arduino/MonitorHidrico_LOCAL/dashboard.html`, copiada en `dashboard_page.h`
+- Visor del PC: `local/` (`npm run dev`, puerto 5174). Lee el mismo Arduino. No es el servidor.
+
+## Qué falta completar en el equipo
+
+Los roles de cada integrante, el enlace de la conversación con la herramienta de asistencia y el video de validación (máximo 5 minutos, todo el equipo en cámara) no salen del firmware. Van en [17. Declaración de herramientas](17-Declaracion-de-herramientas.md) y en la entrega de Teams.
